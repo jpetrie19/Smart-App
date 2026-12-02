@@ -1,583 +1,556 @@
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Your patient record</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Patient Record</title>
 
-    <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+  <style>
+    * {
+      box-sizing: border-box;
+    }
 
-        body {
-            margin: 0;
-            background: #f3f6f8;
-            color: #172b3b;
-            font-family: system-ui, sans-serif;
-            font-size: 16px;
-            line-height: 1.6;
-        }
+    body {
+      font-family: system-ui, sans-serif;
+      background: #f3f6f8;
+      color: #173042;
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.6;
+    }
 
-        main {
-            max-width: 760px;
-            margin: auto;
-            padding: 24px 16px 48px;
-        }
+    main {
+      max-width: 760px;
+      margin: auto;
+      padding: 24px 16px;
+    }
 
-        h1 {
-            font-size: 1.8rem;
-            overflow-wrap: anywhere;
-        }
+    h1 {
+      font-size: 30px;
+      overflow-wrap: anywhere;
+    }
 
-        h2 {
-            font-size: 1.3rem;
-            margin-top: 0;
-        }
+    h2 {
+      font-size: 22px;
+      margin-top: 0;
+    }
 
-        section {
-            background: white;
-            border: 1px solid #cbd5df;
-            border-radius: 12px;
-            padding: 20px;
-            margin: 16px 0;
-        }
+    section {
+      background: white;
+      border: 1px solid #cbd5df;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
 
-        dl {
-            margin: 0;
-        }
+    dl {
+      margin: 0;
+    }
 
-        .identity {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-            gap: 16px;
-        }
+    .identity {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 20px;
+    }
 
-        dt {
-            font-weight: 600;
-        }
+    dt {
+      font-weight: 600;
+    }
 
-        dd {
-            margin: 0;
-            overflow-wrap: anywhere;
-        }
+    dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
 
-        .result {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            padding: 16px 0;
-            border-top: 1px solid #dce3e9;
-        }
+    .result {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 18px 0;
+      border-top: 1px solid #dce3e9;
+    }
 
-        .value {
-            font-size: 1.15rem;
-            font-weight: 650;
-        }
+    .value {
+      font-size: 20px;
+      font-weight: 600;
+    }
 
-        .date {
-            display: block;
-            font-size: 0.9rem;
-            color: #43566a;
-        }
+    .date {
+      display: block;
+      font-size: 14px;
+      color: #526374;
+    }
 
-        a {
-            color: #005b83;
-        }
+    button, .button {
+      display: inline-block;
+      background: #005b83;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 12px 20px;
+      font: inherit;
+      text-decoration: none;
+      cursor: pointer;
+    }
 
-        button, .action {
-            display: inline-block;
-            background: #005b83;
-            color: white;
-            padding: 10px 18px;
-            border: 0;
-            border-radius: 6px;
-            font: inherit;
-            cursor: pointer;
-        }
+    a {
+      color: #005b83;
+    }
 
-        :focus-visible {
-            outline: 3px solid #a64b00;
-            outline-offset: 4px;
-        }
+    :focus-visible {
+      outline: 3px solid #a64b00;
+      outline-offset: 4px;
+    }
 
-        [hidden] {
-            display: none !important;
-        }
+    [hidden] {
+      display: none !important;
+    }
 
-        nav {
-            display: flex;
-            gap: 16px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
+    @media (max-width: 400px) {
+      .result {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
 
-        @media (max-width: 380px) {
-            .result {
-                grid-template-columns: 1fr;
-                gap: 4px;
-            }
-        }
-    </style>
+      section {
+        padding: 16px;
+      }
+    }
+  </style>
 </head>
 
 <body>
 
 <main>
 
-    <header>
-        <h1 id="heading">Your patient record</h1>
-    </header>
+  <h1 id="heading">My patient record</h1>
 
-    <p id="status" role="status">
-        Loading your record...
-    </p>
+  <p id="status" role="status">
+    Loading your patient record...
+  </p>
 
-    <section id="signedOut" hidden>
-        <h2>Welcome</h2>
+  <section id="signedOut" hidden>
+    <h2>Welcome</h2>
+    <p>Sign in to view your health information.</p>
+    <p><a class="button" href="launch.html">Sign in</a></p>
+    <p><a href="health.html">Health check</a></p>
+  </section>
 
-        <nav aria-label="Account links">
-            <a class="action" href="launch.html">Sign in</a>
-            <a href="health.html">Health check</a>
-        </nav>
+  <div id="record" hidden>
+
+    <section aria-labelledby="identityHeading">
+
+      <h2 id="identityHeading">Patient information</h2>
+
+      <dl class="identity">
+
+        <div>
+          <dt>Name</dt>
+          <dd id="name"></dd>
+        </div>
+
+        <div>
+          <dt>Gender</dt>
+          <dd id="gender"></dd>
+        </div>
+
+        <div>
+          <dt>Birth date</dt>
+          <dd id="birthDate"></dd>
+        </div>
+
+        <div>
+          <dt>Age</dt>
+          <dd id="age"></dd>
+        </div>
+
+      </dl>
+
     </section>
 
-    <div id="record" hidden>
+    <section id="results"
+             aria-labelledby="resultsHeading"
+             aria-busy="true">
 
-        <button id="signOut" type="button">
-            Sign out
-        </button>
+      <h2 id="resultsHeading">Recent results</h2>
 
-        <section aria-labelledby="identityHeading">
+      <p id="resultsStatus" role="status">
+        Loading your results...
+      </p>
 
-            <h2 id="identityHeading">
-                Patient information
-            </h2>
+      <dl>
 
-            <dl class="identity">
+        <div class="result">
+          <dt>Height</dt>
+          <dd>
+            <span class="value" id="height">Loading...</span>
+            <span class="date" id="heightDate"></span>
+          </dd>
+        </div>
 
-                <div>
-                    <dt>Name</dt>
-                    <dd id="name"></dd>
-                </div>
+        <div class="result">
+          <dt>Blood pressure</dt>
+          <dd>
+            <span class="value" id="bp">Loading...</span>
+            <span class="date" id="bpDate"></span>
+          </dd>
+        </div>
 
-                <div>
-                    <dt>Gender</dt>
-                    <dd id="gender"></dd>
-                </div>
+        <div class="result">
+          <dt>HDL</dt>
+          <dd>
+            <span class="value" id="hdl">Loading...</span>
+            <span class="date" id="hdlDate"></span>
+          </dd>
+        </div>
 
-                <div>
-                    <dt>Birth date</dt>
-                    <dd id="birth"></dd>
-                </div>
+        <div class="result">
+          <dt>LDL</dt>
+          <dd>
+            <span class="value" id="ldl">Loading...</span>
+            <span class="date" id="ldlDate"></span>
+          </dd>
+        </div>
 
-                <div>
-                    <dt>Age</dt>
-                    <dd id="age"></dd>
-                </div>
+      </dl>
 
-            </dl>
+    </section>
 
-        </section>
+    <button id="signOut" type="button">
+      Sign out
+    </button>
 
-        <section id="results"
-                 aria-labelledby="resultsHeading"
-                 aria-busy="true">
-
-            <h2 id="resultsHeading">Recent results</h2>
-
-            <p id="resultsStatus" role="status">
-                Loading your results...
-            </p>
-
-            <dl>
-
-                <div class="result">
-                    <dt>Height</dt>
-                    <dd>
-                        <span class="value" id="height">Loading...</span>
-                        <span class="date" id="heightDate"></span>
-                    </dd>
-                </div>
-
-                <div class="result">
-                    <dt>Blood pressure</dt>
-                    <dd>
-                        <span class="value" id="bp">Loading...</span>
-                        <span class="date" id="bpDate"></span>
-                    </dd>
-                </div>
-
-                <div class="result">
-                    <dt>HDL</dt>
-                    <dd>
-                        <span class="value" id="hdl">Loading...</span>
-                        <span class="date" id="hdlDate"></span>
-                    </dd>
-                </div>
-
-                <div class="result">
-                    <dt>LDL</dt>
-                    <dd>
-                        <span class="value" id="ldl">Loading...</span>
-                        <span class="date" id="ldlDate"></span>
-                    </dd>
-                </div>
-
-            </dl>
-
-        </section>
-
-    </div>
+  </div>
 
 </main>
 
 <script>
 
-    // LOINC codes for the requested observations.
-    const codes = [
-        "8302-2",
-        "85354-9",
-        "8480-6",
-        "8462-4",
-        "2085-9",
-        "13457-7"
-    ];
+  // LOINC codes for the requested health measurements.
+  const codes = [
+    "8302-2",
+    "85354-9",
+    "8480-6",
+    "8462-4",
+    "2085-9",
+    "13457-7"
+  ];
 
-    // Displays information safely as plain text.
-    function put(id, value) {
-        document.getElementById(id).textContent = value;
+  // Displays information safely as text on the page.
+  function put(id, value) {
+    document.getElementById(id).textContent = value;
+  }
+
+  // Reads the patient's name from the Patient resource.
+  // Handles missing first names, last names and name lists.
+  function formatName(patient) {
+    const names = Array.isArray(patient.name)
+      ? patient.name
+      : [];
+
+    const name = names.find(n => n?.use === "official")
+      || names.find(n => n)
+      || {};
+
+    return name.text ||
+      [
+        ...(Array.isArray(name.given) ? name.given : []),
+        name.family
+      ].filter(Boolean).join(" ")
+      || "Name not recorded";
+  }
+
+  // Reads a FHIR date and displays it in a readable format.
+  function formatDate(value) {
+    if (!value) return "";
+
+    if (/^\d{4}(-\d{2})?$/.test(value)) {
+      return value;
     }
 
-    // Reads the patient's name from the Patient resource.
-    // Displays available name information without assuming
-    // that a first or last name is present.
-    function patientName(patient) {
+    const date = new Date(value);
 
-        const names = Array.isArray(patient.name)
-            ? patient.name
-            : [];
+    if (Number.isNaN(date.getTime())) return "";
 
-        const name = names.find(n => n?.use === "official")
-            || names.find(n => n)
-            || {};
+    return date.toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      timeZone: "UTC"
+    });
+  }
 
-        return name.text ||
-            [
-                ...(Array.isArray(name.given) ? name.given : []),
-                name.family
-            ].filter(Boolean).join(" ")
-            || "Name not recorded";
+  // Calculates the patient's age using their birthDate.
+  function calculateAge(birthDate) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate || "")) {
+      return "Not recorded";
     }
 
-    // Reads a FHIR date and displays it in a readable format.
-    function dateLabel(value) {
+    const [year, month, day] = birthDate.split("-").map(Number);
+    const today = new Date();
 
-        if (!value) return "";
+    let age = today.getFullYear() - year;
 
-        const date = new Date(value);
-
-        if (Number.isNaN(date.getTime())) return "";
-
-        return new Intl.DateTimeFormat("en-US", {
-            dateStyle: "medium",
-            timeZone: "UTC"
-        }).format(date);
+    if (
+      today.getMonth() + 1 < month ||
+      (
+        today.getMonth() + 1 === month &&
+        today.getDate() < day
+      )
+    ) {
+      age--;
     }
 
-    // Reads the patient's birth date and calculates age.
-    // Displays Not recorded if a complete date is unavailable.
-    function ageLabel(value) {
+    return age >= 0
+      ? age + " years"
+      : "Not recorded";
+  }
 
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(value || "")) {
-            return "Not recorded";
+  // Displays the patient's identity from the Patient resource.
+  function showPatient(patient) {
+    const name = formatName(patient);
+
+    put("heading", name + "'s record");
+    put("name", name);
+    put("gender", patient.gender || "Not recorded");
+
+    put(
+      "birthDate",
+      formatDate(patient.birthDate) || "Not recorded"
+    );
+
+    put("age", calculateAge(patient.birthDate));
+  }
+
+  // Checks the coding field for a specific LOINC code.
+  function hasCode(concept, code) {
+    return (concept?.coding || []).some(c =>
+      c.system === "http://loinc.org" &&
+      c.code === code
+    );
+  }
+
+  // Reads the effectiveDateTime or issued field.
+  function resultDate(observation) {
+    return observation?.effectiveDateTime ||
+      observation?.issued ||
+      "";
+  }
+
+  // Finds the newest observation matching a requested code.
+  function latest(observations, code) {
+    return observations
+      .filter(o => hasCode(o.code, code))
+      .sort((a, b) =>
+        (Date.parse(resultDate(b)) || -Infinity) -
+        (Date.parse(resultDate(a)) || -Infinity)
+      )[0];
+  }
+
+  // Reads valueQuantity and displays the measurement and unit.
+  function formatQuantity(quantity) {
+    if (typeof quantity?.value !== "number") {
+      return "Not recorded";
+    }
+
+    const unit = quantity.unit || quantity.code || "";
+
+    return quantity.value + (unit ? " " + unit : "");
+  }
+
+  // Displays the observation's measurement, unit and date.
+  function showQuantity(id, observation) {
+    put(id, formatQuantity(observation?.valueQuantity));
+
+    put(
+      id + "Date",
+      formatDate(resultDate(observation))
+    );
+  }
+
+  // Reads blood pressure from the panel's component fields.
+  // If no panel exists, checks separate systolic and
+  // diastolic observations.
+  function showBloodPressure(observations) {
+
+    const panel = latest(observations, "85354-9");
+
+    const systolic = panel
+      ? panel.component?.find(c =>
+          hasCode(c.code, "8480-6"))
+      : latest(observations, "8480-6");
+
+    const diastolic = panel
+      ? panel.component?.find(c =>
+          hasCode(c.code, "8462-4"))
+      : latest(observations, "8462-4");
+
+    const sq = systolic?.valueQuantity;
+    const dq = diastolic?.valueQuantity;
+
+    const su = sq?.code || sq?.unit || "";
+    const du = dq?.code || dq?.unit || "";
+
+    // Separate readings must have matching timestamps.
+    const paired = panel || (
+      resultDate(systolic) &&
+      Date.parse(resultDate(systolic)) ===
+      Date.parse(resultDate(diastolic))
+    );
+
+    if (
+      paired &&
+      typeof sq?.value === "number" &&
+      typeof dq?.value === "number" &&
+      su === du
+    ) {
+
+      put(
+        "bp",
+        sq.value + "/" + dq.value +
+        (su ? " " + (sq.unit || su) : "")
+      );
+
+      put(
+        "bpDate",
+        formatDate(resultDate(panel || systolic))
+      );
+
+    } else {
+
+      put("bp", "Not recorded");
+      put("bpDate", formatDate(resultDate(panel)));
+
+      if (!panel && (systolic || diastolic)) {
+        put("bpDate", "No matching paired reading.");
+      }
+    }
+  }
+
+  // Requests Observation resources for the signed-in patient.
+  // Searches only the requested LOINC codes.
+  // Displays height, blood pressure, HDL and LDL.
+  async function loadObservations(client) {
+
+    try {
+
+      if (!client.patient.id) {
+        throw new Error("No patient selected");
+      }
+
+      const query = new URLSearchParams({
+        patient: client.patient.id,
+        code: codes.map(code =>
+          "http://loinc.org|" + code
+        ).join(",")
+      });
+
+      const response = await client.request(
+        "Observation?" + query.toString(),
+        {
+          flat: true,
+          pageLimit: 0
         }
+      );
 
-        const [year, month, day] = value.split("-").map(Number);
-        const today = new Date();
+      if (!Array.isArray(response)) {
+        throw new Error("Unexpected observation response");
+      }
 
-        let age = today.getFullYear() - year;
+      const observations = response.filter(o =>
+        o.resourceType === "Observation" &&
+        codes.some(c => hasCode(o.code, c)) &&
+        o.status !== "entered-in-error" &&
+        o.status !== "cancelled"
+      );
 
-        if (
-            today.getMonth() + 1 < month ||
-            (
-                today.getMonth() + 1 === month &&
-                today.getDate() < day
-            )
-        ) {
-            age--;
-        }
+      showQuantity(
+        "height",
+        latest(observations, "8302-2")
+      );
 
-        return age >= 0 ? age + " years" : "Not recorded";
-    }
+      showBloodPressure(observations);
 
-    // Reads and displays the patient's identity.
-    function showPatient(patient) {
+      showQuantity(
+        "hdl",
+        latest(observations, "2085-9")
+      );
 
-        const name = patientName(patient);
+      showQuantity(
+        "ldl",
+        latest(observations, "13457-7")
+      );
 
-        put("heading", name + "'s record");
-        put("name", name);
-        put("gender", patient.gender || "Not recorded");
-
+      if (observations.length === 0) {
         put(
-            "birth",
-            patient.birthDate
-                ? (
-                    patient.birthDate.length < 10
-                        ? patient.birthDate
-                        : dateLabel(patient.birthDate)
-                    || "Not recorded"
-                )
-                : "Not recorded"
+          "resultsStatus",
+          "The sandbox patient has no matching observations."
         );
+      } else {
+        put("resultsStatus", "");
+      }
 
-        put("age", ageLabel(patient.birthDate));
+    } catch (error) {
+
+      // Keeps patient information visible if results fail.
+      for (const id of ["height", "bp", "hdl", "ldl"]) {
+        put(id, "Unavailable");
+        put(id + "Date", "");
+      }
+
+      put(
+        "resultsStatus",
+        "Unable to load your health results. Please sign in again or try later."
+      );
+
+    } finally {
+
+      document.getElementById("results")
+        .setAttribute("aria-busy", "false");
+
     }
+  }
 
-    // Checks whether an observation contains a requested LOINC code.
-    function hasCode(concept, code) {
+  // Clears the local SMART session and returns to the app.
+  function signOut() {
+    sessionStorage.clear();
+    window.location.replace("index.html");
+  }
 
-        return (concept?.coding || []).some(c =>
-            c.system === "http://loinc.org" &&
-            c.code === code
-        );
+  // Restores the authorized SMART session.
+  // Reads the Patient resource before requesting observations.
+  async function start() {
+
+    document.getElementById("signOut")
+      .addEventListener("click", signOut);
+
+    try {
+
+      const client = await FHIR.oauth2.ready();
+
+      const patient = await client.patient.read();
+
+      showPatient(patient);
+
+      document.getElementById("record").hidden = false;
+
+      put("status", "");
+
+      await loadObservations(client);
+
+    } catch (error) {
+
+      put("status", "Please sign in to view your record.");
+
+      document.getElementById("signedOut").hidden = false;
+
     }
+  }
 
-    // Reads the observation's effective date or issued date.
-    function resultDate(observation) {
-
-        return observation?.effectiveDateTime ||
-            observation?.issued ||
-            "";
-    }
-
-    // Selects the most recent observation for a specific code.
-    function latest(observations, code) {
-
-        return observations
-            .filter(o => hasCode(o.code, code))
-            .sort((a, b) =>
-                (Date.parse(resultDate(b)) || -Infinity) -
-                (Date.parse(resultDate(a)) || -Infinity)
-            )[0];
-    }
-
-    // Reads valueQuantity and displays the number and unit.
-    // Displays Not recorded when a value is missing.
-    function quantity(q) {
-
-        if (typeof q?.value !== "number") {
-            return "Not recorded";
-        }
-
-        const unit = q.unit || q.code || "";
-
-        return q.value + (unit ? " " + unit : "");
-    }
-
-    // Displays an observation's value, unit and date.
-    function showQuantity(id, observation) {
-
-        put(id, quantity(observation?.valueQuantity));
-
-        put(
-            id + "Date",
-            dateLabel(resultDate(observation))
-        );
-    }
-
-    // Reads systolic and diastolic values from the blood pressure
-    // panel. Uses separate observations if no panel is available.
-    // Displays blood pressure as systolic/diastolic with its unit.
-    function showBP(observations) {
-
-        const panel = latest(observations, "85354-9");
-
-        const systolic = panel
-            ? panel.component?.find(c =>
-                hasCode(c.code, "8480-6"))
-            : latest(observations, "8480-6");
-
-        const diastolic = panel
-            ? panel.component?.find(c =>
-                hasCode(c.code, "8462-4"))
-            : latest(observations, "8462-4");
-
-        const sq = systolic?.valueQuantity;
-        const dq = diastolic?.valueQuantity;
-
-        const su = sq?.code || sq?.unit || "";
-        const du = dq?.code || dq?.unit || "";
-
-        // Separate readings must have matching timestamps.
-        const paired = panel || (
-            resultDate(systolic) &&
-            Date.parse(resultDate(systolic)) ===
-            Date.parse(resultDate(diastolic))
-        );
-
-        const valid =
-            paired &&
-            typeof sq?.value === "number" &&
-            typeof dq?.value === "number" &&
-            su === du;
-
-        if (valid) {
-
-            put(
-                "bp",
-                sq.value + "/" + dq.value +
-                (su ? " " + (sq.unit || su) : "")
-            );
-
-            put(
-                "bpDate",
-                dateLabel(resultDate(panel || systolic))
-            );
-
-        } else {
-
-            put("bp", "Not recorded");
-            put("bpDate", dateLabel(resultDate(panel)));
-
-            if (!panel && (systolic || diastolic)) {
-                put("bpDate", "No matching paired reading.");
-            }
-        }
-    }
-
-    // Requests observations for the authorized patient's ID.
-    // Reads only the requested LOINC codes and follows search pages.
-    // Displays height, blood pressure, HDL and LDL.
-    async function loadResults(client) {
-
-        try {
-
-            if (!client.patient.id) {
-                throw new Error("No patient context");
-            }
-
-            const query = new URLSearchParams({
-                patient: client.patient.id,
-                code: codes.map(c =>
-                    "http://loinc.org|" + c
-                ).join(",")
-            });
-
-            const response = await client.request(
-                "Observation?" + query.toString(),
-                {
-                    pageLimit: 0,
-                    flat: true
-                }
-            );
-
-            if (!Array.isArray(response)) {
-                throw new Error("Unexpected search response");
-            }
-
-            const observations = response.filter(o =>
-                o.resourceType === "Observation" &&
-                codes.some(c => hasCode(o.code, c)) &&
-                o.status !== "entered-in-error" &&
-                o.status !== "cancelled"
-            );
-
-            showQuantity(
-                "height",
-                latest(observations, "8302-2")
-            );
-
-            showBP(observations);
-
-            showQuantity(
-                "hdl",
-                latest(observations, "2085-9")
-            );
-
-            showQuantity(
-                "ldl",
-                latest(observations, "13457-7")
-            );
-
-            if (observations.length === 0) {
-
-                put(
-                    "resultsStatus",
-                    "The sandbox patient has no matching observations."
-                );
-
-            } else {
-
-                put("resultsStatus", "");
-            }
-
-        } catch (error) {
-
-            // Keeps patient identity visible if observations fail.
-            for (const id of ["height", "bp", "hdl", "ldl"]) {
-
-                put(id, "Unavailable");
-                put(id + "Date", "");
-            }
-
-            put(
-                "resultsStatus",
-                "We could not load your results. Please sign in again or try later."
-            );
-
-        } finally {
-
-            document.getElementById("results")
-                .setAttribute("aria-busy", "false");
-        }
-    }
-
-    // Clears the local SMART session and returns to the sign-in view.
-    function signOut() {
-
-        sessionStorage.clear();
-        window.location.replace("index.html");
-    }
-
-    // Restores the SMART authorization session.
-    // Requests the Patient resource first, then observations.
-    // Displays sign-in links if authorization is unavailable.
-    async function start() {
-
-        document.getElementById("signOut")
-            .addEventListener("click", signOut);
-
-        try {
-
-            const client = await FHIR.oauth2.ready();
-
-            const patient = await client.patient.read();
-
-            showPatient(patient);
-
-            document.getElementById("record").hidden = false;
-
-            put("status", "");
-
-            await loadResults(client);
-
-        } catch (error) {
-
-            put(
-                "status",
-                "Please sign in to view your patient record. If you just signed in, try again."
-            );
-
-            document.getElementById("signedOut").hidden = false;
-        }
-    }
-
-    start();
+  start();
 
 </script>
 
