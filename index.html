@@ -12,7 +12,7 @@
     body {
       font-family: system-ui, sans-serif;
       margin: 2rem auto;
-      max-width: 40rem;
+      max-width: 45rem;
       padding: 0 1rem;
       line-height: 1.5;
       background: #f4f7fa;
@@ -99,12 +99,14 @@
     </p>
 
     <section id="signed-out" hidden>
+
       <p>Sign in as the patient to see your record from the SMART sandbox.</p>
 
       <ul>
         <li><a href="./launch.html">Sign in</a></li>
         <li><a href="./health.html">Health check</a></li>
       </ul>
+
     </section>
 
     <section id="record" hidden>
@@ -184,7 +186,7 @@
       params.has("error") ||
       params.has("state");
 
-    // The LOINC codes for the requested observations.
+    // LOINC codes for the requested observations.
     var observationCodes = [
       "8302-2",
       "85354-9",
@@ -194,9 +196,8 @@
       "13457-7"
     ];
 
-    // ready() restores the authorized SMART session.
-    // Read the Patient resource first, then load observations
-    // for the same signed-in patient.
+    // Restores the SMART authorization session.
+    // Reads patient information first, then observations.
 
     FHIR.oauth2.ready()
       .then(function (client) {
@@ -222,7 +223,7 @@
 
       });
 
-    // Clears the local session and returns to the app.
+    // Clears the local session when the patient signs out.
 
     document.getElementById("sign-out")
       .addEventListener("click", function (event) {
@@ -233,8 +234,8 @@
 
       });
 
-    // Reads the patient's identity fields and displays
-    // the name, gender, birth date and age.
+    // Reads the Patient resource and displays the patient's
+    // name, gender, birth date and age.
 
     function showPatient(patient) {
 
@@ -259,18 +260,10 @@
 
     }
 
-    // Requests Observation resources using the authorized
-    // patient's ID and the six requested LOINC codes.
-    // Retrieves all matching search pages.
+    // Requests observations for the authorized patient only.
+    // Reads the six LOINC codes and retrieves matching results.
 
     function loadObservations(client) {
-
-      var query = new URLSearchParams({
-        patient: client.patient.id,
-        code: observationCodes.map(function (code) {
-          return "http://loinc.org|" + code;
-        }).join(",")
-      });
 
       return Promise.resolve()
 
@@ -279,6 +272,13 @@
           if (!client.patient.id) {
             throw new Error("No patient selected");
           }
+
+          var query = new URLSearchParams({
+            patient: client.patient.id,
+            code: observationCodes.map(function (code) {
+              return "http://loinc.org|" + code;
+            }).join(",")
+          });
 
           return client.request(
             "Observation?" + query.toString(),
@@ -297,12 +297,14 @@
           }
 
           observations = observations.filter(function (item) {
+
             return item.resourceType === "Observation" &&
               item.status !== "entered-in-error" &&
               item.status !== "cancelled" &&
               observationCodes.some(function (code) {
                 return hasCode(item.code, code);
               });
+
           });
 
           showObservation(
@@ -337,6 +339,8 @@
 
         .catch(function () {
 
+          // Keeps patient identity visible if the search fails.
+
           document.getElementById("results-status").textContent =
             "Unable to load your results. Please sign in again or try later.";
 
@@ -354,7 +358,7 @@
 
     }
 
-    // Checks the coding list for a matching LOINC code.
+    // Checks the observation's coding list for a LOINC code.
 
     function hasCode(concept, code) {
 
@@ -371,8 +375,8 @@
 
     }
 
-    // Reads effectiveDateTime or issued from an observation.
-    // This is the date of the patient's result.
+    // Reads the date of the observation from effectiveDateTime
+    // or issued.
 
     function observationDate(observation) {
 
@@ -386,8 +390,7 @@
 
     }
 
-    // Finds the most recent observation with the requested
-    // LOINC code using the result date.
+    // Selects the most recent observation for each LOINC code.
 
     function findLatest(observations, code) {
 
@@ -411,8 +414,8 @@
 
     }
 
-    // Reads valueQuantity and displays the measurement
-    // together with its unit. Missing values are not recorded.
+    // Reads valueQuantity and combines the number and unit.
+    // Missing measurements display Not recorded.
 
     function formatQuantity(quantity) {
 
@@ -426,8 +429,7 @@
 
     }
 
-    // Displays height, HDL or LDL with its value,
-    // unit and result date.
+    // Displays the value, unit and date of height, HDL or LDL.
 
     function showObservation(id, observation) {
 
@@ -443,10 +445,9 @@
 
     }
 
-    // Reads blood pressure from the panel's components.
-    // If there is no panel, reads separate systolic
-    // and diastolic observations.
-    // Displays the result as systolic/diastolic with its unit.
+    // Reads systolic and diastolic blood pressure from the
+    // panel's component fields or separate observations.
+    // Displays both numbers together with the unit.
 
     function showBloodPressure(observations) {
 
@@ -486,8 +487,7 @@
 
       var date = panel ? observationDate(panel) : "";
 
-      // Only combine separate measurements if their
-      // timestamps match.
+      // Separate measurements must have matching timestamps.
 
       var paired = panel || (
         observationDate(systolic) &&
@@ -531,7 +531,7 @@
 
     }
 
-    // Converts the FHIR result date into a readable date.
+    // Converts the FHIR date into a readable date.
 
     function formatDate(value) {
 
@@ -558,7 +558,7 @@
 
     }
 
-    // Displays an error if the authorization or patient read fails.
+    // Displays a plain-language sign-in error.
 
     function showError(error) {
 
@@ -571,9 +571,8 @@
 
     }
 
-    // FHIR Patient.name is a list.
-    // Prefer the official name, then the first available name.
-    // Given and family names may be missing.
+    // Reads the patient's name from the FHIR name list.
+    // Handles missing given and family names.
 
     function formatName(patient) {
 
@@ -604,8 +603,7 @@
 
     }
 
-    // Reads the patient's birth date and calculates
-    // their current age.
+    // Calculates the patient's age from their birth date.
 
     function formatAge(birthDate) {
 
