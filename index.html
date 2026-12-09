@@ -4,6 +4,7 @@
 <head>
   <meta charset="utf-8">
   <title>My Active Medications</title>
+
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
 
   <style>
@@ -37,10 +38,14 @@
   <p><a href="./launch.html">Sign in</a></p>
 
   <script>
-    FHIR.oauth2.ready().then(async function (client) {
+    FHIR.oauth2.ready().then(async function(client) {
+
+      if (!client.patient.id) {
+        throw new Error("No patient selected");
+      }
 
       const results = await client.request(
-        "MedicationRequest?patient=" + client.patient.id + "&status=active",
+        "MedicationRequest?patient=" + client.patient.id,
         { flat: true, pageLimit: 0 }
       );
 
@@ -49,9 +54,11 @@
       );
 
       document.getElementById("status").textContent =
-        medications.length ? "" : "No active medications found.";
+        medications.length
+        ? ""
+        : "No active medications found.";
 
-      medications.forEach(function (med) {
+      medications.forEach(function(med) {
 
         const name =
           med.medicationCodeableConcept?.text ||
@@ -73,13 +80,15 @@
           "Prescription Date: " +
           (med.authoredOn || "Not recorded");
 
-        document.getElementById("medications").appendChild(card);
+        document.getElementById("medications")
+          .appendChild(card);
       });
 
-    }).catch(function (error) {
+    }).catch(function(error) {
       console.error(error);
+
       document.getElementById("status").textContent =
-        "Unable to load medications. Please sign in again.";
+        "Error: " + error.message;
     });
   </script>
 </body>
