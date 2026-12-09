@@ -3,382 +3,80 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My medications | SMART Patient App</title>
-
+  <title>My Medications</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
 
   <style>
     body {
-      font-family: system-ui, sans-serif;
-      margin: 2rem auto;
-      max-width: 45rem;
-      padding: 0 1rem;
-      line-height: 1.5;
+      font-family: Arial, sans-serif;
+      margin: 2rem;
       background: #f4f7fa;
       color: #243746;
     }
 
-    h1, a {
+    h1 {
       color: #164e63;
     }
 
-    h2 {
-      font-size: 1.3rem;
-      margin-top: 0;
-    }
-
-    .card {
-      background: white;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 1.25rem;
-      margin-bottom: 1rem;
-    }
-
     .medication {
-      border-bottom: 1px solid #dce3e9;
-      padding: 0.8rem 0;
-      overflow-wrap: anywhere;
-    }
-
-    .medication:last-child {
-      border-bottom: none;
-    }
-
-    h3 {
-      margin: 0 0 0.5rem;
-      font-size: 1.1rem;
-    }
-
-    dt {
-      font-weight: 600;
-      margin-top: 0.5rem;
-    }
-
-    dd {
-      margin: 0.15rem 0 0;
-    }
-
-    .error {
-      color: #8a1f1f;
-    }
-
-    a:focus-visible {
-      outline: 3px solid #164e63;
-      outline-offset: 4px;
-    }
-
-    [hidden] {
-      display: none !important;
+      background: white;
+      padding: 15px;
+      margin-bottom: 10px;
+      border-radius: 8px;
     }
   </style>
 </head>
 
 <body>
-  <main>
-    <h1>My medications</h1>
+  <h1>My Medications</h1>
 
-    <p id="loading" role="status">
-      Loading your medications...
-    </p>
+  <p id="status">Loading medications...</p>
+  <div id="medications"></div>
 
-    <section id="signed-out" hidden>
-      <p>Sign in as the patient to see your medications from the SMART sandbox.</p>
-      <p><a href="./launch.html">Sign in</a></p>
-    </section>
-
-    <section id="record" hidden>
-      <section class="card">
-        <h2>Medication list</h2>
-        <p id="status" role="status"></p>
-        <div id="medications"></div>
-      </section>
-
-      <p><a href="./" id="sign-out">Sign out</a></p>
-    </section>
-
-    <p id="error" class="error" role="alert" hidden></p>
-  </main>
+  <p><a href="./launch.html">Sign in</a></p>
 
   <script>
-    var params = new URLSearchParams(location.search);
-
     FHIR.oauth2.ready().then(async function (client) {
 
-      if (!client.patient.id) {
-        throw new Error("No patient selected");
-      }
+      const medications = await client.request(
+        "MedicationRequest?patient=" + client.patient.id,
+        { flat: true, pageLimit: 0 }
+      );
 
-      document.getElementById("loading").hidden = true;
-      document.getElementById("record").hidden = false;
+      document.getElementById("status").textContent =
+        medications.length ? "" : "No medications found.";
 
-      var status = document.getElementById("status");
+      medications.forEach(function (med) {
 
-      status.textContent = "Loading medications...";
+        if (med.status === "entered-in-error") return;
 
-      try {
-        var query = new URLSearchParams({
-          patient: client.patient.id
-        });
+        const name =
+          med.medicationCodeableConcept?.text ||
+          med.medicationCodeableConcept?.coding?.[0]?.display ||
+          med.medicationReference?.display ||
+          "Unknown medication";
 
-        var items = await client.request(
-          "MedicationRequest?" + query.toString(),
-          {
-            flat: true,
-            pageLimit: 0
-          }
-        );
+        const dosage = med.dosageInstruction?.[0]?.text ||
+          "Not recorded";
 
-        if (!Array.isArray(items)) {
-          throw new Error("Unexpected medication response");
-        }
+        const card = document.createElement("div");
+        card.className = "medication";
 
-        items = items.filter(function (item) {
-          return item.resourceType === "MedicationRequest" &&
-            item.status !== "entered-in-error";
-        });
+        card.textContent =
+          name + "\n" +
+          "Dosage: " + dosage + "\n" +
+          "Status: " + (med.status || "Not recorded") + "\n" +
+          "Date: " + (med.authoredOn || "Not recorded");
 
-        items.sort(function (a, b) {
-          return (b.authoredOn || "").localeCompare(
-            a.authoredOn || ""
-          );
-        });
+        card.style.whiteSpace = "pre-line";
 
-        status.textContent = items.length
-          ? "Prescription records (including past prescriptions)."
-          : "No medication prescriptions found for this patient.";
+        document.getElementById("medications").appendChild(card);
+      });
 
-        for (var item of items) {
-          await showMedication(client, item);
-        }
-
-      } catch (error) {
-        status.textContent =
-          "Unable to load all medications. Check medication permissions and sign in again.";
-
-        console.error(error);
-      }
-
-    }).catch(function (error) {
-
-      document.getElementById("loading").hidden = true;
-      document.getElementById("signed-out").hidden = false;
-
-      if (
-        params.has("code") ||
-        params.has("error") ||
-        params.has("state")
-      ) {
-        var node = document.getElementById("error");
-
-        node.hidden = false;
-        node.textContent =
-          "Unable to open your medications. Please sign in again.";
-      }
-
-      console.error(error);
+    }).catch(function () {
+      document.getElementById("status").textContent =
+        "Unable to load medications. Please sign in.";
     });
-
-    document.getElementById("sign-out")
-      .addEventListener("click", function (event) {
-        event.preventDefault();
-        sessionStorage.clear();
-        location.href = "./";
-      });
-
-    // Finds the medication name.
-
-    function conceptName(concept) {
-      if (!concept) return "";
-
-      var coding = (concept.coding || []).find(function (c) {
-        return c.display;
-      });
-
-      return concept.text ||
-        (coding && coding.display) ||
-        (concept.coding || [])[0]?.code ||
-        "";
-    }
-
-    async function medicationName(client, item) {
-
-      var name = conceptName(
-        item.medicationCodeableConcept
-      );
-
-      if (name) return name;
-
-      var ref = item.medicationReference;
-
-      if (!ref) {
-        return "Medication name not recorded";
-      }
-
-      if (ref.display) {
-        return ref.display;
-      }
-
-      if (
-        ref.reference &&
-        ref.reference.startsWith("#")
-      ) {
-        var contained = (item.contained || [])
-          .find(function (m) {
-            return m.id === ref.reference.slice(1);
-          });
-
-        return conceptName(contained && contained.code) ||
-          "Medication name not recorded";
-      }
-
-      if (/^Medication\/[A-Za-z0-9.-]+$/.test(
-        ref.reference || ""
-      )) {
-        try {
-          var med = await client.request(ref.reference);
-
-          return conceptName(med.code) ||
-            "Medication name not recorded";
-
-        } catch (e) {
-          // Medication reference may not be readable.
-        }
-      }
-
-      return "Medication name unavailable";
-    }
-
-    // Formats medication dosage.
-
-    function quantity(q) {
-      return q && q.value != null
-        ? String(q.value) + " " + (q.unit || q.code || "")
-        : "";
-    }
-
-    function dose(d) {
-      return (d.doseAndRate || []).map(function (r) {
-
-        if (r.doseQuantity) {
-          return quantity(r.doseQuantity);
-        }
-
-        if (r.doseRange) {
-          return [
-            quantity(r.doseRange.low),
-            quantity(r.doseRange.high)
-          ].filter(Boolean).join(" to ");
-        }
-
-        return conceptName(r.doseCodeableConcept);
-
-      }).filter(Boolean).join("; ");
-    }
-
-    // Formats how often the medication is taken.
-
-    function frequency(d) {
-      var t = d.timing || {};
-      var r = t.repeat || {};
-
-      var units = {
-        s: "second",
-        min: "minute",
-        h: "hour",
-        d: "day",
-        wk: "week",
-        mo: "month",
-        a: "year"
-      };
-
-      if (conceptName(t.code)) {
-        return conceptName(t.code);
-      }
-
-      if (r.frequency && r.period && r.periodUnit) {
-
-        var unit = units[r.periodUnit] || r.periodUnit;
-
-        var f = r.frequency +
-          (r.frequencyMax ? "–" + r.frequencyMax : "");
-
-        var p = r.period +
-          (r.periodMax ? "–" + r.periodMax : "");
-
-        return f + " time(s) per " + p + " " +
-          unit + (p === "1" ? "" : "s");
-      }
-
-      return "";
-    }
-
-    // Adds medication information to the page.
-
-    function addField(dl, label, value) {
-      var dt = document.createElement("dt");
-      dt.textContent = label;
-
-      var dd = document.createElement("dd");
-      dd.textContent = value || "Not recorded";
-
-      dl.append(dt, dd);
-    }
-
-    // Displays each medication.
-
-    async function showMedication(client, item) {
-
-      var section = document.createElement("section");
-      section.className = "medication";
-
-      var title = document.createElement("h3");
-      title.textContent = await medicationName(client, item);
-
-      var dl = document.createElement("dl");
-
-      var instructions = item.dosageInstruction || [];
-
-      addField(
-        dl,
-        "Dosage",
-        instructions.map(dose).filter(Boolean).join("; ")
-      );
-
-      addField(
-        dl,
-        "Frequency",
-        instructions.map(frequency).filter(Boolean).join("; ")
-      );
-
-      addField(
-        dl,
-        "Directions",
-        instructions.map(function (d) {
-          return [
-            d.text,
-            d.patientInstruction,
-            d.asNeededBoolean
-              ? "As needed"
-              : conceptName(d.asNeededCodeableConcept)
-          ].filter(Boolean).join("; ");
-        }).filter(Boolean).join("; ")
-      );
-
-      addField(dl, "Status", item.status);
-
-      addField(
-        dl,
-        "Prescription date",
-        item.authoredOn ? item.authoredOn.slice(0, 10) : ""
-      );
-
-      section.append(title, dl);
-
-      document.getElementById("medications")
-        .appendChild(section);
-    }
   </script>
 </body>
 </html>
