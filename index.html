@@ -3,6 +3,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>My Active Medications</title>
 
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
@@ -10,9 +11,11 @@
   <style>
     body {
       font-family: Arial, sans-serif;
-      margin: 2rem;
       background: #f4f7fa;
       color: #243746;
+      max-width: 700px;
+      margin: 40px auto;
+      padding: 20px;
     }
 
     h1 {
@@ -21,10 +24,20 @@
 
     .medication {
       background: white;
-      padding: 15px;
-      margin-bottom: 10px;
-      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 15px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
       white-space: pre-line;
+    }
+
+    button {
+      background: #164e63;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
     }
   </style>
 </head>
@@ -33,30 +46,40 @@
   <h1>My Active Medications</h1>
 
   <p id="status">Loading medications...</p>
+
   <div id="medications"></div>
 
-  <p><a href="./launch.html">Sign in</a></p>
+  <button onclick="signIn()">Select Patient</button>
 
   <script>
+    function signIn() {
+      sessionStorage.clear();
+      window.location.href = "./launch.html";
+    }
+
     FHIR.oauth2.ready().then(async function(client) {
 
-      if (!client.patient.id) {
-        throw new Error("No patient selected");
+      const patientId = client.patient.id;
+
+      if (!patientId) {
+        throw new Error("Please select a patient.");
       }
 
       const results = await client.request(
-        "MedicationRequest?patient=" + client.patient.id,
-        { flat: true, pageLimit: 0 }
+        "MedicationRequest?patient=" + encodeURIComponent(patientId),
+        {
+          flat: true,
+          pageLimit: 0
+        }
       );
 
-      const medications = results.filter(
-        med => med.status === "active"
-      );
+      const medications = results.filter(function(med) {
+        return med.resourceType === "MedicationRequest" &&
+          med.status === "active";
+      });
 
       document.getElementById("status").textContent =
-        medications.length
-        ? ""
-        : "No active medications found.";
+        medications.length + " active medication prescriptions found.";
 
       medications.forEach(function(med) {
 
@@ -64,31 +87,46 @@
           med.medicationCodeableConcept?.text ||
           med.medicationCodeableConcept?.coding?.[0]?.display ||
           med.medicationReference?.display ||
-          "Unknown medication";
+          "Medication name unavailable";
 
         const dosage =
-          med.dosageInstruction?.[0]?.text ||
+          med.dosageInstruction?.map(d => d.text)
+            .filter(Boolean).join("; ") ||
           "Not recorded";
+
+        const date =
+          med.authoredOn || "Not recorded";
 
         const card = document.createElement("div");
         card.className = "medication";
 
-        card.textContent =
-          name + "\n" +
+        const heading = document.createElement("h2");
+        heading.textContent = name;
+
+        const details = document.createElement("p");
+        details.textContent =
           "Dosage: " + dosage + "\n" +
-          "Status: " + med.status + "\n" +
-          "Prescription Date: " +
-          (med.authoredOn || "Not recorded");
+          "Status: Active\n" +
+          "Prescription Date: " + date;
+
+        card.appendChild(heading);
+        card.appendChild(details);
 
         document.getElementById("medications")
           .appendChild(card);
       });
 
     }).catch(function(error) {
+
       console.error(error);
 
       document.getElementById("status").textContent =
-        "Error: " + error.message;
+        "Select a patient to view medications.";
+
+      if (new URLSearchParams(location.search).has("code")) {
+        document.getElementById("status").textContent =
+          "Error: " + error.message;
+      }
     });
   </script>
 </body>
