@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>My Medications</title>
+  <title>My Active Medications</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
 
   <style>
@@ -23,12 +23,13 @@
       padding: 15px;
       margin-bottom: 10px;
       border-radius: 8px;
+      white-space: pre-line;
     }
   </style>
 </head>
 
 <body>
-  <h1>My Medications</h1>
+  <h1>My Active Medications</h1>
 
   <p id="status">Loading medications...</p>
   <div id="medications"></div>
@@ -38,17 +39,19 @@
   <script>
     FHIR.oauth2.ready().then(async function (client) {
 
-      const medications = await client.request(
-        "MedicationRequest?patient=" + client.patient.id,
+      const results = await client.request(
+        "MedicationRequest?patient=" + client.patient.id + "&status=active",
         { flat: true, pageLimit: 0 }
       );
 
+      const medications = results.filter(
+        med => med.status === "active"
+      );
+
       document.getElementById("status").textContent =
-        medications.length ? "" : "No medications found.";
+        medications.length ? "" : "No active medications found.";
 
       medications.forEach(function (med) {
-
-        if (med.status === "entered-in-error") return;
 
         const name =
           med.medicationCodeableConcept?.text ||
@@ -56,7 +59,8 @@
           med.medicationReference?.display ||
           "Unknown medication";
 
-        const dosage = med.dosageInstruction?.[0]?.text ||
+        const dosage =
+          med.dosageInstruction?.[0]?.text ||
           "Not recorded";
 
         const card = document.createElement("div");
@@ -65,17 +69,17 @@
         card.textContent =
           name + "\n" +
           "Dosage: " + dosage + "\n" +
-          "Status: " + (med.status || "Not recorded") + "\n" +
-          "Date: " + (med.authoredOn || "Not recorded");
-
-        card.style.whiteSpace = "pre-line";
+          "Status: " + med.status + "\n" +
+          "Prescription Date: " +
+          (med.authoredOn || "Not recorded");
 
         document.getElementById("medications").appendChild(card);
       });
 
-    }).catch(function () {
+    }).catch(function (error) {
+      console.error(error);
       document.getElementById("status").textContent =
-        "Unable to load medications. Please sign in.";
+        "Unable to load medications. Please sign in again.";
     });
   </script>
 </body>
