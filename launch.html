@@ -1,2 +1,11 @@
-
-scope: "launch/patient openid fhirUser patient/Patient.read patient/MedicationRequest.read"
+scope: [
+  "launch/patient",
+  "openid",
+  "fhirUser",
+  "patient/Patient.read",
+  "patient/MedicationRequest.read",
+  "patient/MedicationStatement.read",
+  "patient/MedicationDispense.read",
+  "patient/MedicationAdministration.read",
+  "patient/Medication.read"
+].join(" "),
