@@ -3,23 +3,24 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>SMART App Launch</title>
+  <title>Patient Sign In</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
 </head>
 
 <body>
-  <h1>Signing in...</h1>
+  <h1>Patient Sign In</h1>
+  <p>Connecting to the SMART sandbox...</p>
   <p id="error"></p>
 
   <script>
-    var launchOptions = [
+    const launchOptions = [
       3, "", "", "AUTO",
       0, 0, 0,
       "", "", "", "", "", "", "",
       0, 1, ""
     ];
 
-    var sandboxIss =
+    const sandboxIss =
       "https://launch.smarthealthit.org/v/r4/sim/" +
       btoa(JSON.stringify(launchOptions))
         .replace(/=+$/g, "")
@@ -34,7 +35,7 @@
       iss: sandboxIss
     }).catch(function(error) {
       document.getElementById("error").textContent =
-        error.message || String(error);
+        error.message;
     });
   </script>
 </body>
